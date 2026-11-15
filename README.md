@@ -1,27 +1,29 @@
 # Auto File Organizer
 
-Ferramenta em Python que organiza automaticamente a pasta **Downloads**, movendo cada arquivo para uma subpasta de acordo com a sua extensão. Ao rodar, abre uma pequena janela (Tkinter) com barra de progresso e cronômetro, e imprime no terminal um log colorido de cada arquivo movido.
+🇺🇸 English | [🇧🇷 Português](README.pt-BR.md)
 
-> ⚠️ **Atenção:** o script move arquivos de verdade, sem pedir confirmação e sem opção de desfazer. Teste primeiro em uma pasta de exemplo (veja [Testando com segurança](#testando-com-segurança)).
+A Python tool that automatically organizes your **Downloads** folder by moving each file into a subfolder based on its extension. When it runs, it opens a small Tkinter window with a progress bar and a timer, and prints a colored log of every moved file to the terminal.
 
----
-
-## Funcionalidades
-
-- Detecta a extensão de cada arquivo e o move para a categoria correspondente
-- Cria as pastas de destino automaticamente, caso não existam
-- Ignora subpastas e arquivos ocultos (nomes que começam com `.`)
-- Ignora arquivos com extensões que não estão no mapeamento (eles permanecem onde estão)
-- Evita sobrescrever arquivos: se já existir um arquivo com o mesmo nome no destino, o novo é renomeado para `nome (1).ext`, `nome (2).ext` e assim por diante
-- Exibe no terminal um log colorido para cada arquivo movido
-- Mostra uma janela com barra de progresso, cronômetro e mensagem de conclusão
+> ⚠️ **Warning:** the script moves real files, with no confirmation prompt and no undo. Try it on a sample folder first (see [Safe testing](#safe-testing)).
 
 ---
 
-## Categorias e Pastas Geradas
+## Features
 
-| Pasta          | Extensões                            |
-| -------------- | ------------------------------------ |
+- Detects each file's extension and moves it to the matching category
+- Creates destination folders automatically when they don't exist
+- Skips subfolders and hidden files (names starting with `.`)
+- Skips files whose extension is not in the mapping (they stay where they are)
+- Never overwrites: if a file with the same name already exists in the destination, the new one is renamed to `name (1).ext`, `name (2).ext`, and so on
+- Prints a colored log line for every moved file
+- Shows a window with a progress bar, a timer and a completion message
+
+---
+
+## Categories and Generated Folders
+
+| Folder          | Extensions                           |
+| --------------- | ------------------------------------ |
 | `images/`       | `.png` `.jpg` `.jpeg` `.gif` `.webp` |
 | `videos/`       | `.mp4` `.mov`                        |
 | `documents/`    | `.pdf` `.docx` `.txt`                |
@@ -32,7 +34,7 @@ Ferramenta em Python que organiza automaticamente a pasta **Downloads**, movendo
 | `installers/`   | `.exe` `.msi`                        |
 | `zip_folders/`  | `.zip`                               |
 
-Após a execução, a pasta `Downloads` ficará assim:
+After running, your `Downloads` folder will look like this:
 
 ```
 Downloads/
@@ -47,24 +49,25 @@ Downloads/
 └── zip_folders/
 ```
 
-As pastas só são criadas quando existe ao menos um arquivo daquela categoria para mover.
+Folders are only created when there is at least one file of that category to move.
 
 ---
 
-## Pré-requisitos
+## Requirements
 
-- Python 3.8 ou superior
-- [colorama](https://pypi.org/project/colorama/) (cores no terminal)
-- Tkinter (janela gráfica)
+- Python 3.10 or newer
+- [colorama](https://pypi.org/project/colorama/) (terminal colors)
+- Tkinter (graphical window)
+- [uv](https://docs.astral.sh/uv/) (recommended) or `pip`
 
-O Tkinter já vem com o Python no Windows e no macOS (instalador oficial do python.org). No Linux, talvez seja necessário instalá-lo:
+Tkinter ships with Python on Windows and macOS (official python.org installer). On Linux you may need to install it:
 
 ```bash
 # Debian / Ubuntu
 sudo apt install python3-tk
 ```
 
-Para conferir se o Tkinter está disponível:
+Check that Tkinter is available:
 
 ```bash
 python -c "import tkinter; print('ok')"
@@ -72,16 +75,24 @@ python -c "import tkinter; print('ok')"
 
 ---
 
-## Instalação
+## Installation
 
-Clone o repositório:
+Clone the repository:
 
 ```bash
 git clone https://github.com/carlosfdsn/auto-file-organizer.git
 cd auto-file-organizer
 ```
 
-(Opcional, recomendado) crie e ative um ambiente virtual:
+### With uv (recommended)
+
+```bash
+uv sync
+```
+
+This creates the virtual environment and installs the dependencies from `pyproject.toml` / `uv.lock`.
+
+### With pip
 
 ```bash
 python -m venv .venv
@@ -91,59 +102,55 @@ python -m venv .venv
 
 # Linux / macOS
 source .venv/bin/activate
-```
 
-Instale a dependência:
-
-```bash
-pip install -r requirements.txt
-```
-
-ou, diretamente:
-
-```bash
 pip install colorama
 ```
 
 ---
 
-## Como Usar
+## Usage
 
-Execute o script:
+With uv:
+
+```bash
+uv run main.py
+```
+
+With pip (virtual environment activated):
 
 ```bash
 python main.py
 ```
 
-O script organiza os arquivos encontrados em `~/Downloads` (no Windows, `C:\Users\<seu-usuario>\Downloads`). Uma janela abrirá mostrando o andamento; quando terminar, ela exibirá **"Operação concluída."** e permanecerá aberta até você clicar no **✕**.
+The script organizes the files found in `~/Downloads` (on Windows, `C:\Users\<your-user>\Downloads`). A window opens showing the progress; when it finishes it displays **"Operação concluída."** (operation completed) and stays open until you click the **✕** button.
 
 ---
 
-## Testando com segurança
+## Safe testing
 
-Antes de rodar na sua pasta real, teste com arquivos de exemplo:
+Before running it on your real folder, test with sample files:
 
-1. Crie uma pasta de teste com alguns arquivos (`.jpg`, `.pdf`, `.mp3`, etc.).
-2. Em `main.py`, troque temporariamente esta linha dentro de `DownloadOrganizer.__init__`:
+1. Create a test folder with a few files (`.jpg`, `.pdf`, `.mp3`, etc.).
+2. In `main.py`, temporarily change this line inside `DownloadOrganizer.__init__`:
 
    ```python
    self.downloads_dir = Path.home() / "Downloads"
    ```
 
-   por, por exemplo:
+   to, for example:
 
    ```python
-   self.downloads_dir = Path.home() / "teste-organizer"
+   self.downloads_dir = Path.home() / "organizer-test"
    ```
 
-3. Rode `python main.py` e confira o resultado.
-4. Volte a linha ao valor original quando terminar.
+3. Run the script and check the result.
+4. Restore the original line when you are done.
 
 ---
 
-## Exemplo de Saída
+## Example Output
 
-Log exibido no terminal:
+Terminal log:
 
 ```
 [MOVED] foto_ferias.jpg      -> images/
@@ -153,7 +160,7 @@ Log exibido no terminal:
 [MOVED] planilha_vendas.xlsx -> spreadsheets/
 ```
 
-Na janela:
+Window:
 
 ```
 ● Auto Organizer File                          ✕
@@ -164,58 +171,64 @@ Concluído em 0.04s
 ████████████████████████████████████████████████
 ```
 
+(The window text is currently in Portuguese.)
+
 ---
 
-## Estrutura do Projeto
+## Project Structure
 
 ```
 auto-file-organizer/
-├── main.py            # Código do organizador e da janela
-├── requirements.txt   # Dependências (colorama)
-├── .gitignore
-└── README.md
+├── main.py            # Organizer logic and window
+├── pyproject.toml     # Project metadata and dependencies
+├── uv.lock            # Locked dependency versions
+├── .python-version    # Python version used by uv
+├── README.md          # English documentation
+├── README.pt-BR.md    # Portuguese documentation
+└── .gitignore
 ```
 
-### Estrutura do código (`main.py`)
+### Code structure (`main.py`)
 
 ```
 main.py
 ├── class DownloadOrganizer
-│   ├── __init__()         # Define a pasta Downloads, os contadores e o mapeamento extensão -> (categoria, cor)
-│   ├── get_unique_path()  # Gera um nome livre ("arquivo (1).ext") para evitar sobrescrita
-│   ├── log_move()         # Imprime no terminal o log de cada arquivo movido
-│   └── organize()         # Percorre a pasta e move cada arquivo para a categoria da sua extensão
-├── Interface (Tkinter)
-│   ├── Janela sem moldura, centralizada, com botão ✕ para fechar
-│   ├── update_timer()      # Atualiza o cronômetro na janela
-│   └── animate_progress()  # Anima a barra de progresso
-└── run_organizer()         # Roda a organização em uma thread separada e atualiza a janela ao final
+│   ├── __init__()         # Sets the Downloads folder, counters and the extension -> (category, color) mapping
+│   ├── get_unique_path()  # Builds a free file name ("file (1).ext") to avoid overwriting
+│   ├── log_move()         # Prints the log line for each moved file
+│   └── organize()         # Walks the folder and moves each file to its category
+├── UI (Tkinter)
+│   ├── Borderless, centered window with a ✕ close button
+│   ├── update_timer()      # Updates the timer shown in the window
+│   └── animate_progress()  # Animates the progress bar
+└── run_organizer()         # Runs the organizer in a separate thread and updates the window when done
 ```
 
 ---
 
-## Detalhes de Implementação
+## Implementation Details
 
-- Caminhos manipulados com `pathlib.Path`
-- Extensão detectada via `.suffix` (convertida para minúsculas, então `.JPG` e `.jpg` são tratados igual)
-- Pastas de destino criadas com `mkdir(exist_ok=True)`
-- Subpastas e arquivos ocultos ignorados (`is_dir()` e nomes iniciados em `.`)
-- Arquivos movidos com `shutil.move`
-- A organização roda em uma `threading.Thread`, para a janela não congelar
-
----
-
-## Limitações Conhecidas
-
-- Só organiza extensões listadas no mapeamento; as demais permanecem na pasta
-- A barra de progresso é apenas visual (anima com o tempo, não reflete a quantidade de arquivos)
-- Não há confirmação prévia, modo de simulação (`--dry-run`) nem desfazer
-- A pasta de origem é fixa (`~/Downloads`)
-- A fonte da interface é `Segoe UI` (Windows); em outros sistemas o Tkinter usa uma fonte substituta
-- Arquivos que ainda estão sendo baixados (por exemplo `.zip` ou `.mp4` incompletos) podem ser movidos antes de terminar
+- Paths handled with `pathlib.Path`
+- Extension detected via `.suffix` and lowercased (so `.JPG` and `.jpg` are treated the same)
+- Destination folders created with `mkdir(exist_ok=True)`
+- Subfolders and hidden files skipped (`is_dir()` and names starting with `.`)
+- Files moved with `shutil.move`
+- Organizing runs in a `threading.Thread` so the window does not freeze
 
 ---
 
-## Licença
+## Known Limitations
 
-Defina uma licença para o projeto (por exemplo MIT) e adicione o arquivo `LICENSE` ao repositório.
+- Only extensions listed in the mapping are organized; others stay in place
+- The progress bar is purely visual (it animates over time and does not reflect the number of files)
+- No confirmation prompt, dry-run mode or undo
+- The source folder is fixed (`~/Downloads`)
+- The UI font is `Segoe UI` (Windows); other systems fall back to a default font
+- The UI messages are in Portuguese only
+- Files that are still being downloaded (for example partial `.zip` or `.mp4` files) may be moved before they finish
+
+---
+
+## License
+
+Choose a license for the project (for example MIT) and add a `LICENSE` file to the repository.
