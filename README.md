@@ -1,60 +1,105 @@
 # Auto File Organizer
 
-Ferramenta em Python para organizar automaticamente os arquivos da pasta **Downloads**, movendo cada arquivo para uma subpasta de acordo com sua extensão.
+Ferramenta em Python que organiza automaticamente a pasta **Downloads**, movendo cada arquivo para uma subpasta de acordo com a sua extensão. Ao rodar, abre uma pequena janela (Tkinter) com barra de progresso e cronômetro, e imprime no terminal um log colorido de cada arquivo movido.
+
+> ⚠️ **Atenção:** o script move arquivos de verdade, sem pedir confirmação e sem opção de desfazer. Teste primeiro em uma pasta de exemplo (veja [Testando com segurança](#testando-com-segurança)).
 
 ---
 
 ## Funcionalidades
 
-- Detecta e move arquivos automaticamente por categoria
-- Cria as pastas de destino caso não existam
-- Ignora subpastas já existentes (evita loops)
-- Exibe logs coloridos no terminal para cada arquivo movido
-- Apresenta um resumo final com contagem por categoria e tempo de execução
+- Detecta a extensão de cada arquivo e o move para a categoria correspondente
+- Cria as pastas de destino automaticamente, caso não existam
+- Ignora subpastas e arquivos ocultos (nomes que começam com `.`)
+- Ignora arquivos com extensões que não estão no mapeamento (eles permanecem onde estão)
+- Evita sobrescrever arquivos: se já existir um arquivo com o mesmo nome no destino, o novo é renomeado para `nome (1).ext`, `nome (2).ext` e assim por diante
+- Exibe no terminal um log colorido para cada arquivo movido
+- Mostra uma janela com barra de progresso, cronômetro e mensagem de conclusão
 
 ---
 
-## Estrutura de Pastas Gerada
+## Categorias e Pastas Geradas
 
-Após a execução, a pasta `Downloads` ficará organizada da seguinte forma:
+| Pasta          | Extensões                            |
+| -------------- | ------------------------------------ |
+| `images/`       | `.png` `.jpg` `.jpeg` `.gif` `.webp` |
+| `videos/`       | `.mp4` `.mov`                        |
+| `documents/`    | `.pdf` `.docx` `.txt`                |
+| `spreadsheets/` | `.xlsx` `.csv`                       |
+| `musics/`       | `.mp3` `.wav` `.m4a`                 |
+| `pixel_art/`    | `.ase`                               |
+| `fonts/`        | `.ttf`                               |
+| `installers/`   | `.exe` `.msi`                        |
+| `zip_folders/`  | `.zip`                               |
+
+Após a execução, a pasta `Downloads` ficará assim:
 
 ```
 Downloads/
-├── images/          # .png, .jpg, .jpeg, .gif, .webp
-├── videos/          # .mp4, .mov
-├── documents/       # .pdf, .docx, .txt
-├── spreadsheets/    # .xlsx, .csv
-├── musics/          # .mp3, .wav, .m4a
-├── pixel_art/       # .ase
-├── fonts/           # .ttf
-├── installers/      # .exe, .msi
-└── zip folders/     # .zip
+├── images/
+├── videos/
+├── documents/
+├── spreadsheets/
+├── musics/
+├── pixel_art/
+├── fonts/
+├── installers/
+└── zip_folders/
 ```
 
----
-
-## Categorias Suportadas
-
-| Categoria    | Extensões                             |
-|--------------|---------------------------------------|
-| Imagens      | `.png` `.jpg` `.jpeg` `.gif` `.webp`  |
-| Vídeos       | `.mp4` `.mov`                         |
-| Documentos   | `.pdf` `.docx` `.txt`                 |
-| Planilhas    | `.xlsx` `.csv`                        |
-| Músicas      | `.mp3` `.wav` `.m4a`                  |
-| Pixel Art    | `.ase`                                |
-| Fontes       | `.ttf`                                |
-| Instaladores | `.exe` `.msi`                         |
-| Arquivos Zip | `.zip`                                |
+As pastas só são criadas quando existe ao menos um arquivo daquela categoria para mover.
 
 ---
 
 ## Pré-requisitos
 
-- Python 3.6 ou superior
-- Biblioteca [colorama](https://pypi.org/project/colorama/)
+- Python 3.8 ou superior
+- [colorama](https://pypi.org/project/colorama/) (cores no terminal)
+- Tkinter (janela gráfica)
 
-**Instalação das dependências:**
+O Tkinter já vem com o Python no Windows e no macOS (instalador oficial do python.org). No Linux, talvez seja necessário instalá-lo:
+
+```bash
+# Debian / Ubuntu
+sudo apt install python3-tk
+```
+
+Para conferir se o Tkinter está disponível:
+
+```bash
+python -c "import tkinter; print('ok')"
+```
+
+---
+
+## Instalação
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/carlosfdsn/auto-file-organizer.git
+cd auto-file-organizer
+```
+
+(Opcional, recomendado) crie e ative um ambiente virtual:
+
+```bash
+python -m venv .venv
+
+# Windows
+.venv\Scripts\activate
+
+# Linux / macOS
+source .venv/bin/activate
+```
+
+Instale a dependência:
+
+```bash
+pip install -r requirements.txt
+```
+
+ou, diretamente:
 
 ```bash
 pip install colorama
@@ -64,24 +109,41 @@ pip install colorama
 
 ## Como Usar
 
-Clone o repositório:
-
-```bash
-git clone https://github.com/carlosfdsn/auto-file-organizer.git
-cd auto-file-organizer
-```
-
 Execute o script:
 
 ```bash
-python organizer.py
+python main.py
 ```
 
-O script irá organizar automaticamente os arquivos encontrados em `~/Downloads`.
+O script organiza os arquivos encontrados em `~/Downloads` (no Windows, `C:\Users\<seu-usuario>\Downloads`). Uma janela abrirá mostrando o andamento; quando terminar, ela exibirá **"Operação concluída."** e permanecerá aberta até você clicar no **✕**.
+
+---
+
+## Testando com segurança
+
+Antes de rodar na sua pasta real, teste com arquivos de exemplo:
+
+1. Crie uma pasta de teste com alguns arquivos (`.jpg`, `.pdf`, `.mp3`, etc.).
+2. Em `main.py`, troque temporariamente esta linha dentro de `DownloadOrganizer.__init__`:
+
+   ```python
+   self.downloads_dir = Path.home() / "Downloads"
+   ```
+
+   por, por exemplo:
+
+   ```python
+   self.downloads_dir = Path.home() / "teste-organizer"
+   ```
+
+3. Rode `python main.py` e confira o resultado.
+4. Volte a linha ao valor original quando terminar.
 
 ---
 
 ## Exemplo de Saída
+
+Log exibido no terminal:
 
 ```
 [MOVED] foto_ferias.jpg      -> images/
@@ -89,30 +151,45 @@ O script irá organizar automaticamente os arquivos encontrados em `~/Downloads`
 [MOVED] playlist.mp3         -> musics/
 [MOVED] setup.exe            -> installers/
 [MOVED] planilha_vendas.xlsx -> spreadsheets/
+```
 
+Na janela:
 
-[SUMMARY BY CATEGORY]
-images: 3
-documents: 5
-musics: 2
-installers: 1
-spreadsheets: 2
-
-[FINISHED] Execution completed in 0.042s
-[FILES MOVED] 13
+```
+● Auto Organizer File                          ✕
+────────────────────────────────────────────────
+Operação concluída.
+Os arquivos foram organizados com sucesso.
+Concluído em 0.04s
+████████████████████████████████████████████████
 ```
 
 ---
 
-## Estrutura do Código
+## Estrutura do Projeto
 
 ```
-organizer.py
-└── class DownloadOrganizer
-    ├── __init__()       # Define os diretórios e contadores
-    ├── create_folders() # Cria as pastas principais antecipadamente
-    ├── log_move()       # Imprime o log de cada arquivo movido
-    └── organize()       # Itera sobre os arquivos e os move por extensão
+auto-file-organizer/
+├── main.py            # Código do organizador e da janela
+├── requirements.txt   # Dependências (colorama)
+├── .gitignore
+└── README.md
+```
+
+### Estrutura do código (`main.py`)
+
+```
+main.py
+├── class DownloadOrganizer
+│   ├── __init__()         # Define a pasta Downloads, os contadores e o mapeamento extensão -> (categoria, cor)
+│   ├── get_unique_path()  # Gera um nome livre ("arquivo (1).ext") para evitar sobrescrita
+│   ├── log_move()         # Imprime no terminal o log de cada arquivo movido
+│   └── organize()         # Percorre a pasta e move cada arquivo para a categoria da sua extensão
+├── Interface (Tkinter)
+│   ├── Janela sem moldura, centralizada, com botão ✕ para fechar
+│   ├── update_timer()      # Atualiza o cronômetro na janela
+│   └── animate_progress()  # Anima a barra de progresso
+└── run_organizer()         # Roda a organização em uma thread separada e atualiza a janela ao final
 ```
 
 ---
@@ -120,8 +197,25 @@ organizer.py
 ## Detalhes de Implementação
 
 - Caminhos manipulados com `pathlib.Path`
-- Extensão de cada arquivo detectada via `.suffix`
-- Pastas de destino criadas automaticamente com `.mkdir(exist_ok=True)`
-- Subpastas já existentes ignoradas via `file.is_dir()`
+- Extensão detectada via `.suffix` (convertida para minúsculas, então `.JPG` e `.jpg` são tratados igual)
+- Pastas de destino criadas com `mkdir(exist_ok=True)`
+- Subpastas e arquivos ocultos ignorados (`is_dir()` e nomes iniciados em `.`)
+- Arquivos movidos com `shutil.move`
+- A organização roda em uma `threading.Thread`, para a janela não congelar
 
 ---
+
+## Limitações Conhecidas
+
+- Só organiza extensões listadas no mapeamento; as demais permanecem na pasta
+- A barra de progresso é apenas visual (anima com o tempo, não reflete a quantidade de arquivos)
+- Não há confirmação prévia, modo de simulação (`--dry-run`) nem desfazer
+- A pasta de origem é fixa (`~/Downloads`)
+- A fonte da interface é `Segoe UI` (Windows); em outros sistemas o Tkinter usa uma fonte substituta
+- Arquivos que ainda estão sendo baixados (por exemplo `.zip` ou `.mp4` incompletos) podem ser movidos antes de terminar
+
+---
+
+## Licença
+
+Defina uma licença para o projeto (por exemplo MIT) e adicione o arquivo `LICENSE` ao repositório.
