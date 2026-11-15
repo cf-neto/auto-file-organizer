@@ -67,8 +67,8 @@ pip install colorama
 Clone o repositório:
 
 ```bash
-git clone https://github.com/seu-usuario/downloads-organizer.git
-cd downloads-organizer
+git clone https://github.com/carlosfdsn/auto-file-organizer.git
+cd auto-file-organizer
 ```
 
 Execute o script:
